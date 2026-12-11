@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}{% block page_title %}{{ title }}{% endblock %}
+{% block content %}<div class="panel-card confirm-card"><div class="confirm-icon"><i class="bi bi-trash"></i></div><h3>Yakin ingin menghapus?</h3><p>Anda akan menghapus <strong>{{ object }}</strong>. Tindakan ini tidak dapat dibatalkan.</p><form method="post">{% csrf_token %}<a href="javascript:history.back()" class="btn btn-light">Batal</a> <button class="btn btn-danger">Ya, Hapus</button></form></div>{% endblock %}

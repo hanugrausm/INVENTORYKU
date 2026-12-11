@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Transaksi Stok{% endblock %}
+{% block page_title %}Transaksi Stok{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2>Transaksi Stok</h2>
+        <p>Pengajuan barang masuk dan keluar gudang.</p>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        {% if user.is_superuser %}
+            <form method="post" action="{% url 'transaksi_approve_all' %}" id="formApproveAll">
+                {% csrf_token %}
+                <button type="button" class="btn btn-success" id="btnApproveAll">
+                    <i class="bi bi-check2-all me-2"></i>
+                    Setujui Semua Pengajuan
+                </button>
+            </form>
+        {% else %}
+            {% for group in user.groups.all %}
+                {% if group.name == "Admin" %}
+                    <form method="post" action="{% url 'transaksi_approve_all' %}" id="formApproveAll">
+                        {% csrf_token %}
+                        <button type="button" class="btn btn-success" id="btnApproveAll">
+                            <i class="bi bi-check2-all me-2"></i>
+                            Setujui Semua Pengajuan
+                        </button>
+                    </form>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <a href="{% url 'transaksi_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>
+            Ajukan Transaksi
+        </a>
+    </div>
+</div>
+
+<div class="panel-card">
+    <form method="get" class="toolbar">
+        <div>
+            <label class="form-label mb-1">Filter status</label>
+            <select name="status" class="form-select">
+                <option value="">Semua status</option>
+                <option value="MENUNGGU" {% if status_filter == "MENUNGGU" %}selected{% endif %}>Menunggu Persetujuan</option>
+                <option value="DISETUJUI" {% if status_filter == "DISETUJUI" %}selected{% endif %}>Disetujui</option>
+                <option value="DITOLAK" {% if status_filter == "DITOLAK" %}selected{% endif %}>Ditolak</option>
+            </select>
+        </div>
+        <button class="btn btn-outline-secondary align-self-end">Terapkan</button>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Barang</th>
+                    <th>Jenis</th>
+                    <th>Jumlah</th>
+                    <th>Pengaju</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transaksi_list %}
+                <tr>
+                    <td>{{ t.tanggal_pengajuan|date:"d M Y, H:i" }}</td>
+                    <td>
+                        <strong>{{ t.barang.nama_barang }}</strong>
+                        <small class="d-block text-muted">{{ t.barang.kode_barang }}</small>
+                    </td>
+                    <td>
+                        {% if t.jenis_transaksi == "MASUK" %}
+                            <span class="type-in"><i class="bi bi-arrow-down-left"></i> Masuk</span>
+                        {% else %}
+                            <span class="type-out"><i class="bi bi-arrow-up-right"></i> Keluar</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ t.jumlah }} {{ t.barang.satuan }}</td>
+                    <td>{{ t.diajukan_oleh.username }}</td>
+                    <td><span class="status status-{{ t.status|lower }}">{{ t.get_status_display }}</span></td>
+                    <td class="text-end">
+                        {% if user.is_staff %}
+                            {% if t.status == "MENUNGGU" %}
+                                <a href="{% url 'transaksi_review' t.pk %}" class="btn btn-sm btn-primary">Periksa</a>
+                            {% else %}
+                                <span class="text-muted small">Diproses</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted small">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">Belum ada transaksi.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+const btnApproveAll = document.getElementById("btnApproveAll");
+if (btnApproveAll) {
+    btnApproveAll.addEventListener("click", function () {
+        Swal.fire({
+            title: "Setujui Semua Pengajuan?",
+            text: "Semua pengajuan yang masih menunggu akan diproses. Pastikan kamu sudah memeriksanya.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Ya, Setujui Semua",
+            cancelButtonText: "Batal",
+            confirmButtonColor: "#198754",
+            cancelButtonColor: "#6c757d",
+            reverseButtons: true,
+            focusCancel: true,
+            customClass: {
+                popup: "rounded-4",
+                confirmButton: "rounded-3 px-4",
+                cancelButton: "rounded-3 px-4"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById("formApproveAll").submit();
+            }
+        });
+    });
+}
+</script>
+{% endblock %}

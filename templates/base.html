@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}InventoryKu{% endblock %} | INVENTORYKU</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark"><i class="bi bi-box-seam"></i></span>
+      <span>INVENTORY<span class="brand-light">KU</span><small>STOCK MANAGEMENT</small></span>
+    </a>
+    <div class="nav-label">MENU UTAMA</div>
+    <a class="side-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+    <a class="side-link {% if 'barang' in request.path %}active{% endif %}" href="{% url 'barang_list' %}"><i class="bi bi-box"></i> Data Barang</a>
+    <a class="side-link {% if 'kategori' in request.path %}active{% endif %}" href="{% url 'kategori_list' %}"><i class="bi bi-tags"></i> Kategori</a>
+    <a class="side-link {% if 'transaksi' in request.path %}active{% endif %}" href="{% url 'transaksi_list' %}"><i class="bi bi-arrow-left-right"></i> Transaksi Stok</a>
+    {% if user.is_staff %}
+    <div class="nav-label mt-4">ADMINISTRASI</div>
+    <a class="side-link {% if 'laporan' in request.path %}active{% endif %}" href="{% url 'laporan' %}"><i class="bi bi-file-earmark-bar-graph"></i> Laporan</a>
+    <a class="side-link {% if 'pengguna' in request.path %}active{% endif %}" href="{% url 'user_list' %}"><i class="bi bi-people"></i> Pengguna</a>
+    {% endif %}
+    <div class="sidebar-bottom">
+      <div class="help-card"><i class="bi bi-shield-check"></i><strong>Inventory aman</strong><span>Kelola stok dengan lebih teratur.</span></div>
+      <a class="side-link" href="{% url 'profil' %}"><i class="bi bi-person-circle"></i> Profil</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="side-link side-button"><i class="bi bi-box-arrow-right"></i> Keluar</button></form>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <button class="btn-icon mobile-menu" id="menuToggle"><i class="bi bi-list"></i></button>
+      <div><div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div><div class="topbar-subtitle">Sistem Informasi Manajemen Inventory Barang</div></div>
+      <div class="user-chip"><div class="avatar">{{ user.username|slice:":1"|upper }}</div><div><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if user.is_staff %}Administrator{% else %}Petugas Gudang{% endif %}</small></div></div>
+    </header>
+    <section class="content-area">
+      {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}{% endif %}
+      {% block content %}{% endblock %}
+      <footer class="footer-note">© {% now "Y" %} INVENTORYKU · Sistem Manajemen Persediaan Barang</footer>
+    </section>
+  </main>
+</div>
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

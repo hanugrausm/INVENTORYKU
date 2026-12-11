@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Data Barang{% endblock %}{% block page_title %}Data Barang{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h2>Data Barang</h2><p>Kelola dan pantau barang yang tersimpan di gudang.</p></div>{% if user.is_staff %}<a href="{% url 'barang_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Tambah Barang</a>{% endif %}</div>
+<div class="panel-card"><form class="toolbar" method="get"><div class="search-box"><i class="bi bi-search"></i><input name="q" value="{{ q }}" placeholder="Cari kode, nama, atau kategori..."></div><button class="btn btn-outline-secondary">Cari</button></form>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Stok</th><th>Minimum</th><th>Kondisi</th>{% if user.is_staff %}<th class="text-end">Aksi</th>{% endif %}</tr></thead><tbody>
+{% for b in barang_list %}<tr><td><span class="code-pill">{{ b.kode_barang }}</span></td><td><strong>{{ b.nama_barang }}</strong><small class="d-block text-muted">{{ b.satuan }}</small></td><td>{{ b.kategori.nama_kategori }}</td><td><strong>{{ b.stok }}</strong> {{ b.satuan }}</td><td>{{ b.stok_minimum }}</td><td>{% if b.stok_menipis %}<span class="status status-ditolak">Stok menipis</span>{% else %}<span class="status status-disetujui">Aman</span>{% endif %}</td>{% if user.is_staff %}<td class="text-end"><a class="btn btn-sm btn-light" href="{% url 'barang_update' b.pk %}"><i class="bi bi-pencil"></i></a> <a class="btn btn-sm btn-light text-danger" href="{% url 'barang_delete' b.pk %}"><i class="bi bi-trash"></i></a></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="{% if user.is_staff %}7{% else %}6{% endif %}" class="empty-state">Data barang belum tersedia.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

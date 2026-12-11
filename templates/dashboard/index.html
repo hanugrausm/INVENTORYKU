@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><div class="eyebrow">RINGKASAN INVENTORY</div><h2>Halo, {{ user.first_name|default:user.username }} 👋</h2><p>Pantau kondisi persediaan barang hari ini.</p></div><a href="{% url 'transaksi_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Ajukan Transaksi</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon blue"><i class="bi bi-box-seam"></i></div><div class="stat-label">Jenis Barang</div><div class="stat-value">{{ total_barang }}</div><div class="stat-foot">Total barang terdaftar</div></div></div>
+  <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon violet"><i class="bi bi-stack"></i></div><div class="stat-label">Total Stok</div><div class="stat-value">{{ total_stok }}</div><div class="stat-foot">Unit barang tersedia</div></div></div>
+  <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon orange"><i class="bi bi-exclamation-triangle"></i></div><div class="stat-label">Stok Menipis</div><div class="stat-value">{{ stok_menipis }}</div><div class="stat-foot">Perlu perhatian</div></div></div>
+  <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon green"><i class="bi bi-hourglass-split"></i></div><div class="stat-label">Menunggu Persetujuan</div><div class="stat-value">{{ menunggu }}</div><div class="stat-foot">Pengajuan belum diproses</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-xl-7"><div class="panel-card h-100"><div class="panel-heading"><div><h5>Transaksi Terbaru</h5><p>Aktivitas pengajuan stok terkini</p></div><a href="{% url 'transaksi_list' %}" class="text-link">Lihat semua <i class="bi bi-arrow-right"></i></a></div>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Barang</th><th>Jenis</th><th>Jumlah</th><th>Status</th></tr></thead><tbody>
+    {% for t in transaksi_terbaru %}<tr><td><strong>{{ t.barang.nama_barang }}</strong><small class="d-block text-muted">{{ t.barang.kode_barang }}</small></td><td>{{ t.get_jenis_transaksi_display }}</td><td>{{ t.jumlah }} {{ t.barang.satuan }}</td><td><span class="status status-{{ t.status|lower }}">{{ t.get_status_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="4" class="empty-state">Belum ada transaksi.</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+  <div class="col-12 col-xl-5"><div class="panel-card h-100"><div class="panel-heading"><div><h5>Perhatian Stok</h5><p>Barang yang mencapai batas minimum</p></div><i class="bi bi-bell text-warning fs-5"></i></div>
+    {% for b in barang_perlu_perhatian %}<div class="stock-alert"><div class="stock-dot"></div><div class="flex-grow-1"><strong>{{ b.nama_barang }}</strong><small>{{ b.kode_barang }} · Minimum {{ b.stok_minimum }} {{ b.satuan }}</small></div><span class="stock-number">{{ b.stok }}</span></div>{% empty %}<div class="empty-state py-5">Semua stok dalam kondisi aman.</div>{% endfor %}
+  </div></div>
+</div>
+{% endblock %}
